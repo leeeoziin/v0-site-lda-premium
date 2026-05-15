@@ -23,7 +23,6 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
-import { RankBadge } from '@/components/ui/rank-badge'
 import type { Player } from '@/lib/types/database'
 
 type SortKey = keyof Player | 'kd' | 'winrate'
@@ -317,7 +316,13 @@ export default function RankingPage() {
                           {/* ELO */}
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
-                              <RankBadge elo={player.elo} size="sm" />
+                              <span className="font-medium">{player.elo}</span>
+                              <div className="w-16 h-1.5 bg-secondary rounded-full overflow-hidden">
+                                <div 
+                                  className="h-full bg-primary rounded-full"
+                                  style={{ width: `${Math.min((player.elo / 2000) * 100, 100)}%` }}
+                                />
+                              </div>
                             </div>
                           </td>
 

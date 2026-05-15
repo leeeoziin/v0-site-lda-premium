@@ -26,7 +26,6 @@ import { StatCard } from '@/components/ui/stat-card'
 import { createClient } from '@/lib/supabase/client'
 import { CardSkeleton } from '@/components/ui/loading-skeleton'
 import { Button } from '@/components/ui/button'
-import { RankBadge, RankProgress } from '@/components/ui/rank-badge'
 import { cn } from '@/lib/utils'
 import type { Player, Match, MatchPlayer } from '@/lib/types/database'
 
@@ -195,11 +194,15 @@ export default function PlayerProfilePage() {
                       </div>
                     </div>
 
-                    {/* Rank & ELO */}
+                    {/* ELO */}
                     <div className="text-center">
-                      <RankBadge elo={player.elo} showElo size="lg" />
-                      <div className="mt-3 w-32">
-                        <RankProgress elo={player.elo} />
+                      <p className="text-sm text-muted-foreground mb-1">ELO Rating</p>
+                      <p className="text-4xl font-black text-primary">{player.elo}</p>
+                      <div className="w-24 h-2 bg-secondary rounded-full mt-2 overflow-hidden">
+                        <div 
+                          className="h-full bg-primary rounded-full"
+                          style={{ width: `${Math.min((player.elo / 2000) * 100, 100)}%` }}
+                        />
                       </div>
                     </div>
 
