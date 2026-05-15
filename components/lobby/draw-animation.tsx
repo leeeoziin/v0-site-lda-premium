@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { MapPin, Users, Swords, Shield, X } from 'lucide-react'
 import type { DrawResult } from '@/lib/types/database'
 import { cn } from '@/lib/utils'
-import { getRankByElo, getTeamAverageElo } from '@/lib/utils/ranks'
 
 interface DrawAnimationProps {
   drawResult: DrawResult
@@ -138,36 +137,25 @@ export function DrawAnimation({ drawResult, onComplete }: DrawAnimationProps) {
                   transition={{ delay: 0.2 }}
                   className="glass rounded-xl p-6 border-2 border-red-500/50"
                 >
-                  <h3 className="text-2xl font-bold text-center mb-2 text-red-500">TIME A</h3>
-                  {drawResult.team_a_players && (
-                    <p className="text-sm text-center text-muted-foreground mb-4">
-                      ELO Medio: {getTeamAverageElo(drawResult.team_a_players.map(p => ({ elo: (p as any).elo || 1000 })))}
-                    </p>
-                  )}
+                  <h3 className="text-2xl font-bold text-center mb-4 text-red-500">TIME A</h3>
                   <div className="space-y-3">
-                    {drawResult.team_a_players?.map((player, i) => {
-                      const rank = getRankByElo((player as any).elo || 1000)
-                      return (
-                        <motion.div
-                          key={i}
-                          initial={{ x: -50, opacity: 0 }}
-                          animate={{ x: 0, opacity: 1 }}
-                          transition={{ delay: 0.3 + i * 0.1 }}
-                          className="flex items-center gap-3 p-2 rounded-lg bg-secondary/50"
-                        >
-                          <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
-                            <span className="font-bold text-red-500">
-                              {player.nickname.charAt(0).toUpperCase()}
-                            </span>
-                          </div>
-                          <div className="flex-1">
-                            <span className="font-medium">{player.nickname}</span>
-                            <div className={`text-xs ${rank.color}`}>{rank.name}</div>
-                          </div>
-                          <span className="text-xs text-muted-foreground">{player.platform}</span>
-                        </motion.div>
-                      )
-                    })}
+                    {drawResult.team_a_players?.map((player, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ x: -50, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        transition={{ delay: 0.3 + i * 0.1 }}
+                        className="flex items-center gap-3 p-2 rounded-lg bg-secondary/50"
+                      >
+                        <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center">
+                          <span className="font-bold text-red-500">
+                            {player.nickname.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                        <span className="font-medium">{player.nickname}</span>
+                        <span className="text-xs text-muted-foreground ml-auto">{player.platform}</span>
+                      </motion.div>
+                    ))}
                   </div>
                 </motion.div>
 
@@ -178,36 +166,25 @@ export function DrawAnimation({ drawResult, onComplete }: DrawAnimationProps) {
                   transition={{ delay: 0.2 }}
                   className="glass rounded-xl p-6 border-2 border-blue-500/50"
                 >
-                  <h3 className="text-2xl font-bold text-center mb-2 text-blue-500">TIME B</h3>
-                  {drawResult.team_b_players && (
-                    <p className="text-sm text-center text-muted-foreground mb-4">
-                      ELO Medio: {getTeamAverageElo(drawResult.team_b_players.map(p => ({ elo: (p as any).elo || 1000 })))}
-                    </p>
-                  )}
+                  <h3 className="text-2xl font-bold text-center mb-4 text-blue-500">TIME B</h3>
                   <div className="space-y-3">
-                    {drawResult.team_b_players?.map((player, i) => {
-                      const rank = getRankByElo((player as any).elo || 1000)
-                      return (
-                        <motion.div
-                          key={i}
-                          initial={{ x: 50, opacity: 0 }}
-                          animate={{ x: 0, opacity: 1 }}
-                          transition={{ delay: 0.3 + i * 0.1 }}
-                          className="flex items-center gap-3 p-2 rounded-lg bg-secondary/50"
-                        >
-                          <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
-                            <span className="font-bold text-blue-500">
-                              {player.nickname.charAt(0).toUpperCase()}
-                            </span>
-                          </div>
-                          <div className="flex-1">
-                            <span className="font-medium">{player.nickname}</span>
-                            <div className={`text-xs ${rank.color}`}>{rank.name}</div>
-                          </div>
-                          <span className="text-xs text-muted-foreground">{player.platform}</span>
-                        </motion.div>
-                      )
-                    })}
+                    {drawResult.team_b_players?.map((player, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ x: 50, opacity: 0 }}
+                        animate={{ x: 0, opacity: 1 }}
+                        transition={{ delay: 0.3 + i * 0.1 }}
+                        className="flex items-center gap-3 p-2 rounded-lg bg-secondary/50"
+                      >
+                        <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                          <span className="font-bold text-blue-500">
+                            {player.nickname.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                        <span className="font-medium">{player.nickname}</span>
+                        <span className="text-xs text-muted-foreground ml-auto">{player.platform}</span>
+                      </motion.div>
+                    ))}
                   </div>
                 </motion.div>
               </div>
