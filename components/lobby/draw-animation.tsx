@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { MapPin, Users, Swords, Shield, X } from 'lucide-react'
 import type { DrawResult } from '@/lib/types/database'
 import { cn } from '@/lib/utils'
-import { getRankByElo, getTeamAverageElo } from '@/lib/utils/ranks'
+import { getRankByEloFromRanks, getTeamAverageElo } from '@/lib/utils/ranks'
+import { useRankThresholds } from '@/hooks/use-rank-thresholds'
 
 interface DrawAnimationProps {
   drawResult: DrawResult
@@ -16,6 +17,7 @@ type AnimationPhase = 'intro' | 'map' | 'teams' | 'sides' | 'complete'
 
 export function DrawAnimation({ drawResult, onComplete }: DrawAnimationProps) {
   const [phase, setPhase] = useState<AnimationPhase>('intro')
+  const { ranks } = useRankThresholds()
 
   useEffect(() => {
     const timers: NodeJS.Timeout[] = []
@@ -146,7 +148,7 @@ export function DrawAnimation({ drawResult, onComplete }: DrawAnimationProps) {
                   )}
                   <div className="space-y-3">
                     {drawResult.team_a_players?.map((player, i) => {
-                      const rank = getRankByElo((player as any).elo || 1000)
+                      const rank = getRankByEloFromRanks((player as any).elo || 1000, ranks)
                       return (
                         <motion.div
                           key={i}
@@ -186,7 +188,7 @@ export function DrawAnimation({ drawResult, onComplete }: DrawAnimationProps) {
                   )}
                   <div className="space-y-3">
                     {drawResult.team_b_players?.map((player, i) => {
-                      const rank = getRankByElo((player as any).elo || 1000)
+                      const rank = getRankByEloFromRanks((player as any).elo || 1000, ranks)
                       return (
                         <motion.div
                           key={i}
