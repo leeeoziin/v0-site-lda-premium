@@ -3,16 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
-import { Settings, Save, Link, Bell, Clock, Key, RefreshCw, Trophy, ChevronUp, ChevronDown } from 'lucide-react'
-import { 
-  RankThresholds, 
-  DEFAULT_RANK_THRESHOLDS, 
-  RANK_CONFIGS,
-  parseThresholdsFromSettings,
-  stringifyThresholds,
-  type RankTier
-} from '@/lib/utils/ranks'
-import { invalidateRankThresholdsCache } from '@/hooks/use-rank-thresholds'
+import { Settings, Save, Link, Bell, Clock, Key, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { GlowCard } from '@/components/ui/glow-card'
@@ -37,9 +28,7 @@ export function AdminSettingsTab() {
   const [announcements, setAnnouncements] = useState<Announcement[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [savingRanks, setSavingRanks] = useState(false)
   const [newAnnouncement, setNewAnnouncement] = useState({ title: '', message: '', type: 'general' as const })
-  const [rankThresholds, setRankThresholds] = useState<RankThresholds>(DEFAULT_RANK_THRESHOLDS)
 
   const supabase = createClient()
 
@@ -54,14 +43,7 @@ export function AdminSettingsTab() {
       supabase.from('announcements').select('*').order('created_at', { ascending: false })
     ])
     
-    if (settingsRes.data) {
-      setSettings(settingsRes.data)
-      // Load rank thresholds from settings
-      const rankSetting = settingsRes.data.find(s => s.key === 'rank_thresholds')
-      if (rankSetting) {
-        setRankThresholds(parseThresholdsFromSettings(rankSetting.value))
-      }
-    }
+    if (settingsRes.data) setSettings(settingsRes.data)
     if (announcementsRes.data) setAnnouncements(announcementsRes.data)
     setLoading(false)
   }
@@ -75,47 +57,6 @@ export function AdminSettingsTab() {
     
     setSettings(prev => prev.map(s => s.key === key ? { ...s, value } : s))
     setSaving(false)
-  }
-
-  async function saveRankThresholds() {
-    setSavingRanks(true)
-    const value = stringifyThresholds(rankThresholds)
-    
-    // Check if setting exists
-    const existing = settings.find(s => s.key === 'rank_thresholds')
-    
-    if (existing) {
-      await supabase
-        .from('settings')
-        .update({ value, updated_at: new Date().toISOString() })
-        .eq('key', 'rank_thresholds')
-    } else {
-      const { data } = await supabase
-        .from('settings')
-        .insert({ key: 'rank_thresholds', value })
-        .select()
-        .single()
-      
-      if (data) {
-        setSettings(prev => [...prev, data])
-      }
-    }
-    
-    // Invalidate cache so all components fetch the new thresholds
-    invalidateRankThresholdsCache()
-    
-    setSavingRanks(false)
-  }
-
-  function updateRankThreshold(tier: RankTier, value: number) {
-    setRankThresholds(prev => ({
-      ...prev,
-      [tier]: Math.max(0, value)
-    }))
-  }
-
-  function resetRankThresholds() {
-    setRankThresholds(DEFAULT_RANK_THRESHOLDS)
   }
 
   async function addAnnouncement() {
@@ -164,110 +105,8 @@ export function AdminSettingsTab() {
     )
   }
 
-  const rankTiers: RankTier[] = ['copper', 'bronze', 'prata', 'ouro', 'diamante', 'champions']
-
   return (
     <div className="space-y-8">
-      {/* Rank Thresholds */}
-      <GlowCard>
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <Trophy className="w-6 h-6 text-yellow-500" />
-              <h2 className="text-xl font-bold text-white">Configuracao de Ranks</h2>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={resetRankThresholds}
-                className="border-white/10 text-gray-400 hover:text-white"
-              >
-                Resetar Padrao
-              </Button>
-              <Button
-                onClick={saveRankThresholds}
-                disabled={savingRanks}
-                className="bg-yellow-500 hover:bg-yellow-600 text-black"
-              >
-                {savingRanks ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                {savingRanks ? 'Salvando...' : 'Salvar Ranks'}
-              </Button>
-            </div>
-          </div>
-
-          <p className="text-sm text-gray-400 mb-6">
-            Configure o ELO minimo necessario para cada rank. O rank Champions nao tem limite maximo.
-          </p>
-
-          <div className="grid gap-4">
-            {rankTiers.map((tier, index) => {
-              const config = RANK_CONFIGS[tier]
-              const currentValue = rankThresholds[tier]
-              const nextTier = rankTiers[index + 1]
-              const maxElo = nextTier ? rankThresholds[nextTier] - 1 : '∞'
-              
-              return (
-                <motion.div
-                  key={tier}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className={`flex items-center gap-4 p-4 rounded-lg border ${config.bgColor} ${config.borderColor}/30`}
-                >
-                  <div className="flex items-center gap-3 w-40">
-                    <span className="text-2xl">{config.icon}</span>
-                    <span className={`font-bold ${config.color}`}>{config.name}</span>
-                  </div>
-                  
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-400">ELO Minimo:</span>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => updateRankThreshold(tier, currentValue - 50)}
-                        disabled={tier === 'copper'}
-                        className="h-8 w-8 p-0 border-white/10"
-                      >
-                        <ChevronDown className="w-4 h-4" />
-                      </Button>
-                      <Input
-                        type="number"
-                        value={currentValue}
-                        onChange={(e) => updateRankThreshold(tier, parseInt(e.target.value) || 0)}
-                        disabled={tier === 'copper'}
-                        className="w-24 h-8 text-center bg-black/50 border-white/10 text-white"
-                      />
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => updateRankThreshold(tier, currentValue + 50)}
-                        disabled={tier === 'copper'}
-                        className="h-8 w-8 p-0 border-white/10"
-                      >
-                        <ChevronUp className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center gap-2 ml-auto">
-                    <span className="text-sm text-gray-500">
-                      Range: {currentValue} - {maxElo}
-                    </span>
-                  </div>
-                </motion.div>
-              )
-            })}
-          </div>
-
-          <div className="mt-6 p-4 bg-yellow-500/10 rounded-lg border border-yellow-500/20">
-            <p className="text-sm text-yellow-500">
-              Nota: As alteracoes nos thresholds afetam imediatamente a classificacao de todos os jogadores no ranking.
-            </p>
-          </div>
-        </div>
-      </GlowCard>
-
       {/* General Settings */}
       <GlowCard>
         <div className="p-6">

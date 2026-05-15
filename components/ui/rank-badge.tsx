@@ -1,7 +1,6 @@
 'use client'
 
-import { getRankByEloFromRanks, type RankInfo, RANKS } from '@/lib/utils/ranks'
-import { useRankThresholds } from '@/hooks/use-rank-thresholds'
+import { getRankByElo, type RankInfo } from '@/lib/utils/ranks'
 import { cn } from '@/lib/utils'
 
 interface RankBadgeProps {
@@ -12,8 +11,7 @@ interface RankBadgeProps {
 }
 
 export function RankBadge({ elo, showElo = false, size = 'md', className }: RankBadgeProps) {
-  const { ranks } = useRankThresholds()
-  const rank = getRankByEloFromRanks(elo, ranks)
+  const rank = getRankByElo(elo)
 
   const sizeClasses = {
     sm: 'text-xs px-1.5 py-0.5',
@@ -45,11 +43,9 @@ interface RankProgressProps {
 }
 
 export function RankProgress({ elo, className }: RankProgressProps) {
-  const { ranks } = useRankThresholds()
-  const rank = getRankByEloFromRanks(elo, ranks)
-  
-  const currentIndex = ranks.findIndex(r => r.tier === rank.tier)
-  const nextRank = currentIndex < ranks.length - 1 ? ranks[currentIndex + 1] : null
+  const rank = getRankByElo(elo)
+  const nextRankIndex = rank.tier === 'champions' ? -1 : 
+    ['copper', 'bronze', 'prata', 'ouro', 'diamante', 'champions'].indexOf(rank.tier) + 1
 
   const progress = rank.maxElo === Infinity 
     ? 100 
@@ -67,9 +63,10 @@ export function RankProgress({ elo, className }: RankProgressProps) {
           style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
         />
       </div>
-      {nextRank && (
+      {nextRankIndex > 0 && nextRankIndex < 6 && (
         <div className="text-xs text-muted-foreground mt-1 text-right">
-          {nextRank.name} em {rank.maxElo - elo + 1} ELO
+          {['Copper', 'Bronze', 'Prata', 'Ouro', 'Diamante', 'Champions'][nextRankIndex]} em{' '}
+          {rank.maxElo - elo + 1} ELO
         </div>
       )}
     </div>

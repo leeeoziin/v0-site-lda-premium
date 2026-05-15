@@ -14,148 +14,81 @@ export interface RankInfo {
   icon: string
 }
 
-export interface RankThresholds {
-  copper: number
-  bronze: number
-  prata: number
-  ouro: number
-  diamante: number
-  champions: number
-}
-
-// Default thresholds
-export const DEFAULT_RANK_THRESHOLDS: RankThresholds = {
-  copper: 0,
-  bronze: 800,
-  prata: 1100,
-  ouro: 1400,
-  diamante: 1700,
-  champions: 2000
-}
-
-// Rank visual configurations (colors, icons)
-export const RANK_CONFIGS: Record<RankTier, Omit<RankInfo, 'minElo' | 'maxElo'>> = {
-  copper: {
+export const RANKS: RankInfo[] = [
+  {
     tier: 'copper',
     name: 'Copper',
+    minElo: 0,
+    maxElo: 799,
     color: 'text-orange-700',
     bgColor: 'bg-orange-700/20',
     borderColor: 'border-orange-700',
     icon: '🥉'
   },
-  bronze: {
+  {
     tier: 'bronze',
     name: 'Bronze',
+    minElo: 800,
+    maxElo: 1099,
     color: 'text-amber-600',
     bgColor: 'bg-amber-600/20',
     borderColor: 'border-amber-600',
     icon: '🥉'
   },
-  prata: {
+  {
     tier: 'prata',
     name: 'Prata',
+    minElo: 1100,
+    maxElo: 1399,
     color: 'text-slate-400',
     bgColor: 'bg-slate-400/20',
     borderColor: 'border-slate-400',
     icon: '🥈'
   },
-  ouro: {
+  {
     tier: 'ouro',
     name: 'Ouro',
+    minElo: 1400,
+    maxElo: 1699,
     color: 'text-yellow-500',
     bgColor: 'bg-yellow-500/20',
     borderColor: 'border-yellow-500',
     icon: '🥇'
   },
-  diamante: {
+  {
     tier: 'diamante',
     name: 'Diamante',
+    minElo: 1700,
+    maxElo: 1999,
     color: 'text-cyan-400',
     bgColor: 'bg-cyan-400/20',
     borderColor: 'border-cyan-400',
     icon: '💎'
   },
-  champions: {
+  {
     tier: 'champions',
     name: 'Champions',
+    minElo: 2000,
+    maxElo: Infinity,
     color: 'text-purple-500',
     bgColor: 'bg-purple-500/20',
     borderColor: 'border-purple-500',
     icon: '👑'
   }
-}
+]
 
-// Build ranks array from thresholds
-export function buildRanksFromThresholds(thresholds: RankThresholds): RankInfo[] {
-  const tiers: RankTier[] = ['copper', 'bronze', 'prata', 'ouro', 'diamante', 'champions']
-  
-  return tiers.map((tier, index) => {
-    const config = RANK_CONFIGS[tier]
-    const minElo = thresholds[tier]
-    const nextTier = tiers[index + 1]
-    const maxElo = nextTier ? thresholds[nextTier] - 1 : Infinity
-    
-    return {
-      ...config,
-      minElo,
-      maxElo
-    }
-  })
-}
-
-// Default RANKS array (for backwards compatibility)
-export const RANKS: RankInfo[] = buildRanksFromThresholds(DEFAULT_RANK_THRESHOLDS)
-
-// Get rank by ELO using custom thresholds
-export function getRankByElo(elo: number, thresholds?: RankThresholds): RankInfo {
-  const ranks = thresholds ? buildRanksFromThresholds(thresholds) : RANKS
-  
-  for (const rank of ranks) {
+export function getRankByElo(elo: number): RankInfo {
+  for (const rank of RANKS) {
     if (elo >= rank.minElo && elo <= rank.maxElo) {
       return rank
     }
   }
-  return ranks[0] // Default to copper
-}
-
-// Get rank by ELO using ranks array
-export function getRankByEloFromRanks(elo: number, ranks: RankInfo[]): RankInfo {
-  for (const rank of ranks) {
-    if (elo >= rank.minElo && elo <= rank.maxElo) {
-      return rank
-    }
-  }
-  return ranks[0]
+  return RANKS[0] // Default to copper
 }
 
 export function getRankTierValue(tier: RankTier): number {
-  const tiers: RankTier[] = ['copper', 'bronze', 'prata', 'ouro', 'diamante', 'champions']
-  const index = tiers.indexOf(tier)
+  const index = RANKS.findIndex(r => r.tier === tier)
   return index >= 0 ? index : 0
-}
-
-// Parse thresholds from settings value (JSON string)
-export function parseThresholdsFromSettings(settingsValue: string | null | undefined): RankThresholds {
-  if (!settingsValue) return DEFAULT_RANK_THRESHOLDS
-  
-  try {
-    const parsed = JSON.parse(settingsValue)
-    return {
-      copper: parsed.copper ?? DEFAULT_RANK_THRESHOLDS.copper,
-      bronze: parsed.bronze ?? DEFAULT_RANK_THRESHOLDS.bronze,
-      prata: parsed.prata ?? DEFAULT_RANK_THRESHOLDS.prata,
-      ouro: parsed.ouro ?? DEFAULT_RANK_THRESHOLDS.ouro,
-      diamante: parsed.diamante ?? DEFAULT_RANK_THRESHOLDS.diamante,
-      champions: parsed.champions ?? DEFAULT_RANK_THRESHOLDS.champions
-    }
-  } catch {
-    return DEFAULT_RANK_THRESHOLDS
-  }
-}
-
-// Stringify thresholds for saving to settings
-export function stringifyThresholds(thresholds: RankThresholds): string {
-  return JSON.stringify(thresholds)
 }
 
 // Balance teams by trying to equalize total ELO
